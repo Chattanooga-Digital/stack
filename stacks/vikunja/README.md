@@ -14,8 +14,23 @@ vikunja user create -u <name> -e <email>
 ```
 
 It asks for the password. `user set-admin` refuses without the licensed admin-panel
-feature, so every account is an ordinary one. Turn registration on only if the trial
-needs open sign-up.
+feature, so every account is an ordinary one. Keep registration off: accounts for
+everyone else come from the Nextcloud sign-in below.
+
+## Sign in with Nextcloud
+
+With `SSO_ENABLED=true` and the `SSO_*` variables set, the login page shows a Nextcloud
+button and an account is created on a member's first sign-in. Register the client on
+Nextcloud, with the `oidc` app installed:
+
+```
+php occ oidc:create "Vikunja" https://<VIKUNJA_DOMAIN>/auth/openid/nextcloud
+```
+
+It prints the client id and secret for `SSO_CLIENT_ID` and `SSO_CLIENT_SECRET`;
+`SSO_ISSUER_URL` is the Nextcloud address. A member needs an email address on their
+Nextcloud account or the first sign-in fails. An existing local account links from
+Settings, Linked accounts.
 
 ## Files and permissions
 
