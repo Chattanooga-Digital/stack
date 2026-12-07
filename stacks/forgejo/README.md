@@ -19,8 +19,33 @@ made from inside the `app` container, as the `git` user:
 forgejo admin user create --admin --username <name> --email <email> --random-password
 ```
 
-It prints the generated password once. Turn registration on only if the trial needs
-open sign-up.
+It prints the generated password once. Keep registration off: accounts for everyone
+else come from the Nextcloud sign-in below.
+
+## Sign in with Nextcloud
+
+`FORGEJO__oauth2_client__ENABLE_AUTO_REGISTRATION` creates an account on a member's
+first Nextcloud sign-in while `DISABLE_REGISTRATION` stays true. Two one-time steps,
+neither stored in the stack:
+
+On Nextcloud, with the `oidc` app installed:
+
+```
+php occ oidc:create "Forgejo" https://<FORGEJO_DOMAIN>/user/oauth2/nextcloud/callback
+```
+
+It prints the client id and secret. Then in the Forgejo `app` container, as `git`:
+
+```
+forgejo admin auth add-oauth --name nextcloud --provider openidConnect \
+  --key <client id> --secret <client secret> \
+  --auto-discover-url https://<nextcloud domain>/index.php/apps/oidc/openid-configuration \
+  --scopes "openid profile email"
+```
+
+The source name `nextcloud` is part of the callback URL. Leave account linking at its
+default: `auto` would let anyone who can edit their Nextcloud email take over a local
+account with that address.
 
 ## Config is env-driven
 
