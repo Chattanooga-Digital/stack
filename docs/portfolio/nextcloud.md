@@ -8,7 +8,7 @@
 | Repo | **Blocked**, [stacks/nextcloud](../../stacks/nextcloud) |
 | Verdict | Go |
 
-Old image runs Eduity. New configuration is currently being built by Jon.
+Old image runs Eduity. Its move onto this stack is prepared.
 
 ## Validation
 
