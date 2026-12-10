@@ -39,3 +39,28 @@ it and no port is published for it.
 
 Primary storage is the `nextcloud_html` volume. `S3_*` is honoured at first install
 only, so adopting object storage later is a data migration rather than a config change.
+
+## Adopting a running instance
+
+Deploy as one more Portainer stack with its own env. Routers use `INSTANCE_NAME`, so
+instances do not collide, but two stacks cannot answer the same `Host`: stop the old
+stack before the new one goes live.
+
+Volumes take the Portainer stack name, so old volumes cannot be reused. Copy the old
+html volume into `nextcloud_html` before the first start.
+
+Postgres here is 18 only. A 16 data directory on this mount makes an anonymous volume,
+so `pg_dump` the old database into the new one. `DB_PASSWORD` has to equal `dbpassword`
+in the copied `config.php`.
+
+`S3_*` has to equal the existing store. `init` exits on a bucket mismatch.
+
+Redis takes its password from the env through `redis.config.php`.
+
+`init` overwrites `mail_*` from `SMTP_*`, installs the app set, and disables the
+built-in `admin` once `ADMIN_USER` exists. Put a real admin in `ADMIN_ACCOUNTS` first.
+
+`TURN_HOST`, `TURN_PORT` and `TURN_SECRET` match the turn stack, `TALK_HOST` is the
+signaling host, and the turn stack's `PEER_WHITELIST` has to cover the new Talk.
+
+Same Nextcloud major only.
