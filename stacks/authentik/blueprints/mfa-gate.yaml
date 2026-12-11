@@ -1,0 +1,20 @@
+version: 1
+metadata:
+  name: chattanooga-mfa-gate
+  labels:
+    blueprints.goauthentik.io/description: >-
+      Sends a user who has no authenticator to TOTP setup at login.
+
+entries:
+  # The stock stage skips users without a device, so a password alone gets them in.
+  # An entry is validated whole, so the other fields restate the stage's values.
+  - model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+    identifiers:
+      name: default-authentication-mfa-validation
+    attrs:
+      device_classes: [static, totp, webauthn]
+      not_configured_action: configure
+      last_auth_threshold: seconds=0
+      webauthn_user_verification: preferred
+      configuration_stages:
+        - !Find [authentik_stages_authenticator_totp.authenticatortotpstage, [name, default-authenticator-totp-setup]]

@@ -64,6 +64,9 @@ services:
       - source: authentik_force_pw
         target: /blueprints/custom/force-password-reset.yaml
         mode: 0444
+      - source: authentik_mfa_gate
+        target: /blueprints/custom/mfa-gate.yaml
+        mode: 0444
     networks:
       - traefik_net
       - authentik_internal
@@ -98,6 +101,9 @@ services:
       - source: authentik_force_pw
         target: /blueprints/custom/force-password-reset.yaml
         mode: 0444
+      - source: authentik_mfa_gate
+        target: /blueprints/custom/mfa-gate.yaml
+        mode: 0444
     networks:
       - authentik_internal
     depends_on:
@@ -124,6 +130,9 @@ configs:
   authentik_force_pw:
     name: ${BLUEPRINT_CONFIG_NAME:-authentik_force_password_reset_5}
     file: ./blueprints/force-password-reset.yaml
+  authentik_mfa_gate:
+    name: ${MFA_GATE_CONFIG_NAME:-authentik_mfa_gate_1}
+    file: ./blueprints/mfa-gate.yaml
 
 volumes:
   authentik-db:
