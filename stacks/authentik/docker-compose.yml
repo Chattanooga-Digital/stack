@@ -128,7 +128,7 @@ networks:
 configs:
   # Bump BLUEPRINT_CONFIG_NAME when the blueprint changes; Swarm configs are immutable.
   authentik_force_pw:
-    name: ${BLUEPRINT_CONFIG_NAME:-authentik_force_password_reset_5}
+    name: ${BLUEPRINT_CONFIG_NAME:-authentik_force_password_reset_6}
     file: ./blueprints/force-password-reset.yaml
   authentik_mfa_gate:
     name: ${MFA_GATE_CONFIG_NAME:-authentik_mfa_gate_1}
