@@ -42,6 +42,11 @@ only, so adopting object storage later is a data migration rather than a config 
 
 ## Adopting a running instance
 
+Before anything stops, copy the old instance: a `pg_dump` file of the database, the
+html volume, and the storage bucket. Name where each copy lives and confirm it opens.
+The move leaves the old volumes untouched, so the bucket is the copy that matters: the
+old and new stacks share it, and nothing else holds a second one.
+
 Deploy as one more Portainer stack with its own env. Routers use `INSTANCE_NAME`, so
 instances do not collide, but two stacks cannot answer the same `Host`: stop the old
 stack before the new one goes live.
