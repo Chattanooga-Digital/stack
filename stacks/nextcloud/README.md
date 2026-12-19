@@ -60,12 +60,28 @@ in the copied `config.php`.
 
 `S3_*` has to equal the existing store. `init` exits on a bucket mismatch.
 
-Redis takes its password from the env through `redis.config.php`.
+Redis takes its password from the env through `redis.config.php`, but the copied
+`config.php` keeps its own `redis` block with the old password. `REDIS_PASSWORD` has to
+equal that value, or init fails with `WRONGPASS` six times and the first start fails the
+same way. Read the block in the old `config.php` before the first start; if it holds no
+password, this does not apply.
+
+Pin `NEXTCLOUD_VERSION` to the exact version the old instance runs. A newer version
+upgrades on the first start, and if that start fails, later restarts do not retry it: the
+site answers 503 and `status.php` says `needsDbUpgrade: true`. The way out is
+`occ upgrade` by hand (66 s on a 1.2 GB html volume).
+
+The database dump has to be taken after the old app and cron stop and before the old
+database does. Stopping the whole stack stops the database too, and then the only dump
+left is the one from the start, which loses whatever was written since.
 
 `init` overwrites `mail_*` from `SMTP_*`, installs the app set, and disables the
 built-in `admin` once `ADMIN_USER` exists. Put a real admin in `ADMIN_ACCOUNTS` first.
 
-`TURN_HOST`, `TURN_PORT` and `TURN_SECRET` match the turn stack, `TALK_HOST` is the
+`TURN_HOST`, `TURN_PORT` and `TURN_SECRET` match the turn stack (`TURN_SECRET` letters
+and digits only, `init` refuses anything else), `init` sets the relay with
+`occ talk:stun:add` and `occ talk:turn:add` because Talk 25.0.10 ignores
+`config:app:set` for them, `TALK_HOST` is the
 signaling host, and the turn stack's `PEER_WHITELIST` has to cover the new Talk.
 
 Same Nextcloud major only.

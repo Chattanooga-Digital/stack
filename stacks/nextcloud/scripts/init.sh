@@ -124,9 +124,15 @@ occ config:app:set whiteboard collabBackendUrl --value="https://$DOMAIN/whiteboa
 occ config:app:set whiteboard jwt_secret_key --value="$JWT_SECRET" >/dev/null
 
 if [ "$TALK_ENABLED" = true ]; then
-  occ config:app:set spreed stun_servers --value "[\"$TURN_HOST:$TURN_PORT\"]" >/dev/null
-  occ config:app:set spreed turn_servers --value \
-    "[{\"schemes\":\"turn\",\"server\":\"$TURN_HOST:$TURN_PORT\",\"secret\":\"$TURN_SECRET\",\"protocols\":\"udp,tcp\"}]" >/dev/null
+  # Talk 25.0.10 silently refuses config:app:set for stun_servers and turn_servers,
+  # so use its own commands. The turn entry is deleted first so a re-run takes the
+  # current secret instead of stacking a second entry.
+  occ talk:stun:list | grep -qF -- "- $TURN_HOST:$TURN_PORT" \
+    || occ talk:stun:add "$TURN_HOST:$TURN_PORT" >/dev/null
+  occ talk:turn:delete turn "$TURN_HOST:$TURN_PORT" udp,tcp >/dev/null 2>&1 || true
+  occ talk:turn:add turn "$TURN_HOST:$TURN_PORT" udp,tcp --secret="$TURN_SECRET" >/dev/null
+  occ talk:stun:list | grep -qF -- "- $TURN_HOST:$TURN_PORT" || die "talk: stun server did not stick"
+  occ talk:turn:list | grep -qF "server: $TURN_HOST:$TURN_PORT" || die "talk: turn server did not stick"
   occ config:app:set spreed signaling_servers --value \
     "{\"servers\":[{\"server\":\"https://$TALK_HOST\",\"verify\":true}],\"secret\":\"$SIGNALING_SECRET\"}" >/dev/null
   log "talk: relay $TURN_HOST:$TURN_PORT, signaling https://$TALK_HOST"
