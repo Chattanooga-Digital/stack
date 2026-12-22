@@ -40,7 +40,7 @@ password from the login page's recovery link and then enrols an authenticator.
 
 - One admin lost the phone: another admin deletes the old device and issues a
   recovery link.
-- Every admin is locked out: in the `server` container run
+- Every admin is locked out: in the `authentik-server` container run
   `ak create_recovery_key 10 akadmin` and open the one-time link it prints.
 
 ## Backup and restore
@@ -50,10 +50,10 @@ Users, flows, stages, groups, sessions and application settings are in the
 the same `SECRET_KEY`.
 
 ```
-pg_dump -U authentik authentik > authentik.sql        # in the db container
+pg_dump -U authentik authentik > authentik.sql        # in the authentik-db container
 ```
 
-To restore, scale `server` and `worker` to 0, then in the `db` container:
+To restore, scale `authentik-server` and `worker` to 0, then in the `authentik-db` container:
 
 ```
 dropdb -U authentik --force authentik
@@ -62,6 +62,12 @@ psql -U authentik -d authentik -v ON_ERROR_STOP=1 < authentik.sql
 ```
 
 and scale both back up.
+
+## Service names
+
+On `traefik_net` a service answers to its short name, and other stacks there already have a
+`server`. The server is `authentik-server` (forward auth reaches it at
+`http://authentik-server:9000`) and the database `authentik-db`.
 
 ## Removing
 
