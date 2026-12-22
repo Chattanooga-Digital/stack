@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:${AUTHENTIK_DB_VERSION:-16-alpine}
+    image: postgres:${AUTHENTIK_DB_VERSION:-16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93}
     environment:
       POSTGRES_DB: ${DB_NAME:-authentik}
       POSTGRES_USER: ${DB_USER:-authentik}
@@ -22,24 +22,6 @@ services:
         limits:
           memory: ${MEM_LIMIT_DB:-512M}
 
-  redis:
-    image: redis:${AUTHENTIK_REDIS_VERSION:-7-alpine}
-    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
-    volumes:
-      - authentik-redis:/data
-    networks:
-      - authentik_internal
-    deploy:
-      replicas: 1
-      placement:
-        constraints:
-          - node.role == manager
-      restart_policy:
-        condition: any
-      resources:
-        limits:
-          memory: ${MEM_LIMIT_REDIS:-192M}
-
   server:
     image: ghcr.io/goauthentik/server:${AUTHENTIK_VERSION:?AUTHENTIK_VERSION not set}
     command: ["server"]
@@ -49,7 +31,6 @@ services:
       AUTHENTIK_POSTGRESQL__NAME: ${DB_NAME:-authentik}
       AUTHENTIK_POSTGRESQL__USER: ${DB_USER:-authentik}
       AUTHENTIK_POSTGRESQL__PASSWORD: ${DB_PASSWORD:?DB_PASSWORD not set}
-      AUTHENTIK_REDIS__HOST: redis
       AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
       AUTHENTIK_EMAIL__HOST: ${SMTP_HOST:?SMTP_HOST not set}
       AUTHENTIK_EMAIL__PORT: ${SMTP_PORT:-587}
@@ -60,6 +41,8 @@ services:
       AUTHENTIK_BOOTSTRAP_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL not set}
       AUTHENTIK_BOOTSTRAP_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD not set}
       TZ: ${TZ:-America/New_York}
+    volumes:
+      - authentik-data:/data
     configs:
       - source: authentik_force_pw
         target: /blueprints/custom/force-password-reset.yaml
@@ -72,7 +55,6 @@ services:
       - authentik_internal
     depends_on:
       - db
-      - redis
     deploy:
       replicas: 1
       placement:
@@ -97,6 +79,8 @@ services:
     image: ghcr.io/goauthentik/server:${AUTHENTIK_VERSION:?AUTHENTIK_VERSION not set}
     command: ["worker"]
     environment: *authentik-env
+    volumes:
+      - authentik-data:/data
     configs:
       - source: authentik_force_pw
         target: /blueprints/custom/force-password-reset.yaml
@@ -108,7 +92,6 @@ services:
       - authentik_internal
     depends_on:
       - db
-      - redis
     deploy:
       replicas: 1
       placement:
@@ -128,12 +111,12 @@ networks:
 configs:
   # Bump BLUEPRINT_CONFIG_NAME when the blueprint changes; Swarm configs are immutable.
   authentik_force_pw:
-    name: ${BLUEPRINT_CONFIG_NAME:-authentik_force_password_reset_6}
+    name: ${INSTANCE_NAME}_force_password_reset_6
     file: ./blueprints/force-password-reset.yaml
   authentik_mfa_gate:
-    name: ${MFA_GATE_CONFIG_NAME:-authentik_mfa_gate_1}
+    name: ${INSTANCE_NAME}_mfa_gate_1
     file: ./blueprints/mfa-gate.yaml
 
 volumes:
   authentik-db:
-  authentik-redis:
+  authentik-data:
