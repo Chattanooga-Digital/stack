@@ -111,10 +111,10 @@ networks:
 configs:
   # Bump BLUEPRINT_CONFIG_NAME when the blueprint changes; Swarm configs are immutable.
   authentik_force_pw:
-    name: ${INSTANCE_NAME}_force_password_reset_6
+    name: ${INSTANCE_NAME}_force_password_reset_7
     file: ./blueprints/force-password-reset.yaml
   authentik_mfa_gate:
-    name: ${INSTANCE_NAME}_mfa_gate_1
+    name: ${INSTANCE_NAME}_mfa_gate_2
     file: ./blueprints/mfa-gate.yaml
 
 volumes:
