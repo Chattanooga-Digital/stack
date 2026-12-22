@@ -25,15 +25,45 @@ The blueprint adds a recovery flow with two entry points:
 
 `blueprints/mfa-gate.yaml` sets the stock authentication flow's validation stage to
 `configure`, so a user with no authenticator is sent to TOTP setup after the password
-instead of straight in.
+instead of straight in. It applies the stock blueprints it depends on first, so it
+holds from the first boot.
 
-## Backup
+After a deploy, check that `akadmin` is asked to set up an authenticator.
 
-Users, flows, stages, groups, sessions and application settings are all in the
-`authentik` database; `authentik-redis` holds only cache.
+## First admins
+
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` create `akadmin` on first boot only. Add people to
+the `authentik Admins` group. Creating an account sends no mail; each person sets a
+password from the login page's recovery link and then enrols an authenticator.
+
+## Locked out, without mail
+
+- One admin lost the phone: another admin deletes the old device and issues a
+  recovery link.
+- Every admin is locked out: in the `server` container run
+  `ak create_recovery_key 10 akadmin` and open the one-time link it prints.
+
+## Backup and restore
+
+Users, flows, stages, groups, sessions and application settings are in the
+`authentik` database. Uploaded files are in the `/data` volume. A restore also needs
+the same `SECRET_KEY`.
 
 ```
-pg_dump -U authentik authentik
+pg_dump -U authentik authentik > authentik.sql        # in the db container
 ```
 
-run inside the `db` container.
+To restore, scale `server` and `worker` to 0, then in the `db` container:
+
+```
+dropdb -U authentik --force authentik
+createdb -U authentik -O authentik authentik
+psql -U authentik -d authentik -v ON_ERROR_STOP=1 < authentik.sql
+```
+
+and scale both back up.
+
+## Removing
+
+Removing the stack keeps the `authentik-db` and `authentik-data` volumes. Delete them
+only to start over.
