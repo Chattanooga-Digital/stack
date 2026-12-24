@@ -1,0 +1,26 @@
+title = "stacks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "literal-secret"
+description = "A value written out for a password, secret, token or key"
+path = '''(?i)(\.(ya?ml|json|toml|ini|conf|cfg|properties)$|(^|/)[^/]*\.env(\.[^/]*)?$|(^|/)Dockerfile[^/]*$)'''
+# ${VAR} and empty pass; the word after ${VAR:- is a value
+regex = '''(?im)^[ \t-]*(?:(?:export|ENV|ARG)[ \t]+)?["']?[A-Z0-9_.-]*(?:PASSWORD|PASSWD|SECRET|TOKEN|_KEY|APIKEY)[A-Z0-9_]*["']?[ \t]*[:=][ \t]*["']?(?:\$\{[A-Z0-9_]+:?-)?([^\s"'$#<{}|>*&!][^\s"'#}]*)'''
+secretGroup = 1
+
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)(_FILE|_PATH|_URL|_MIN|_MAX|_LENGTH|_TTL|_EXPIRY|_ENABLED|_NAME|_ID)["']?[ \t]*[:=]''']
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''(?i)^(true|false|null|none)[,]?$''']
+
+[[rules]]
+id = "url-password"
+description = "A password written into a URL"
+regex = '''(?i)[a-z][a-z0-9+.-]*://[^\s:/@'"]*:([^\s@/'"$<{\[%]+)@'''
+secretGroup = 1
