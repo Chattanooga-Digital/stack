@@ -84,4 +84,7 @@ and digits only, `init` refuses anything else), `init` sets the relay with
 `config:app:set` for them, `TALK_HOST` is the
 signaling host, and the turn stack's `PEER_WHITELIST` has to cover the new Talk.
 
+Save `occ app:list` and each app's record counts before the move and compare both
+after it. Matching files and sign-ins do not show the apps came over.
+
 Same Nextcloud major only.
