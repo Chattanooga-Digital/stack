@@ -1,0 +1,44 @@
+title = "stacks"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "literal-secret"
+description = "A value written out for a password, secret, token or key"
+path = '''(?i)(\.(ya?ml|json|toml|ini|conf|cfg|properties)$|(^|/)[^/]*\.env(\.[^/]*)?$|(^|/)Dockerfile[^/]*$)'''
+regex = '''(?im)^[ \t-]*(?:(?:export|ENV|ARG)[ \t]+)?["']?[A-Z0-9_.-]*(?:(?:PASSWORD|PASSWD|SECRET|TOKEN|_KEY|APIKEY)[A-Z0-9_]*|_PASS|_PWD)["']?[ \t]*[:=][ \t]*([^\s][^\r\n]*)'''
+secretGroup = 1
+
+# names that point at a secret without holding one
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''(?i)^[^:=]*(_FILE|_PATH|_URL|_MIN|_MAX|_LENGTH|_TTL|_EXPIRY|_ENABLED|_NAME|_ID)["']?[ \t]*[:=]''']
+
+# references, empty values and yaml punctuation; ${VAR:-word} is not here, the word is a value
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = [
+  '''^["']?((\$\{[A-Za-z_][A-Za-z0-9_]*(:?\?[^}]*|:?-)?\}|\$[A-Za-z_][A-Za-z0-9_]*)[:._/-]?)+["']?[ \t,]*(#.*)?$''',
+  '''^["']?(\$?\{\{[^}]*\}\}|\$\([^)]*\))["']?[ \t,]*(#.*)?$''',
+  '''^(""|'')[ \t,]*(#.*)?$''',
+  '''(?i)^["']?(true|false|null|none|~)["']?[ \t,]*(#.*)?$''',
+  '''^["']?(/run/secrets/|/var/|/etc/|\./)[^"' ]*["']?[ \t,]*(#.*)?$''',
+  '''^([#|>&*\[{]|!(secret|env|vault) )''',
+]
+
+[[rules]]
+id = "default-secret"
+description = "A password, secret, token or key written as a variable's default"
+regex = '''(?i)\$\{[A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|TOKEN|_KEY|APIKEY|_PASS|_PWD)[A-Z0-9_]*:?-([^}$\s"'][^}$\n]*)\}'''
+secretGroup = 1
+
+[[rules]]
+id = "url-password"
+description = "A password written into a URL"
+regex = '''(?i)[a-z][a-z0-9+.-]*://[^\s:/@'"]*:([^\s@/'"]+)@'''
+secretGroup = 1
+
+[[rules.allowlists]]
+regexTarget = "secret"
+regexes = ['''^(\$\{[A-Za-z_][A-Za-z0-9_]*(:?\?[^}]*)?\}|\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^}]*\(.*\)\}|\$\(.*\)|\{\{.*\}\}|<[^>]*>|\[[^\]]*\]|\{[A-Za-z_]*\}|\*+|%s)$''']

@@ -61,3 +61,16 @@ to walk a cross-cutting change through one stack before the other 29.
 It runs `docker compose config` against generated placeholder values, then checks
 that every required variable is listed in that stack's `.env.example`. Same thing
 CI runs on every PR.
+
+## Commit check
+
+Refuses a commit that adds a secret. Needs
+[gitleaks](https://github.com/gitleaks/gitleaks#installing) 8.19 or later.
+
+```sh
+git config core.hooksPath .githooks     # on, once per clone
+git config --unset core.hooksPath       # off
+git commit --no-verify                  # skip it for one commit
+```
+
+False alarm: put the `Fingerprint:` line it prints in `.gitleaksignore`.

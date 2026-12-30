@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses a commit that adds a secret. Rules are in .gitleaks.toml.
+command -v gitleaks >/dev/null 2>&1 || {
+  echo "pre-commit: gitleaks is not installed, so nothing was checked and nothing was committed" >&2
+  echo "install: https://github.com/gitleaks/gitleaks#installing" >&2
+  exit 1
+}
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec gitleaks git --pre-commit --staged --redact --no-banner --verbose .
