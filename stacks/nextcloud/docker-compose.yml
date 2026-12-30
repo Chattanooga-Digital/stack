@@ -40,12 +40,10 @@ networks:
 
 configs:
   init_sh:
-    # Bump when init.sh changes; Swarm configs are immutable.
-    name: ${INIT_CONFIG_NAME:-nextcloud_init_1}
+    # Rename the key when init.sh changes; Swarm configs are immutable.
     file: ./scripts/init.sh
   opcache_ini:
-    # Bump when opcache.ini changes; Swarm configs are immutable.
-    name: ${OPCACHE_CONFIG_NAME:-nextcloud_opcache_1}
+    # Rename the key when opcache.ini changes; Swarm configs are immutable.
     file: ./files/opcache.ini
 
 volumes:
@@ -125,6 +123,7 @@ services:
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:?TRUSTED_PROXIES not set}
       PHP_UPLOAD_LIMIT: ${PHP_UPLOAD_LIMIT:-10G}
       PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT:-1024M}
+      PHP_OPCACHE_MEMORY_CONSUMPTION: ${PHP_OPCACHE_MEMORY_CONSUMPTION:-256}
       # Honoured at first install only; adopting object storage later is a data
       # migration. The image ignores the whole block when the bucket is unset.
       OBJECTSTORE_S3_BUCKET: ${S3_BUCKET:-}
