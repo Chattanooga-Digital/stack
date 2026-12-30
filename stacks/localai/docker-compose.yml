@@ -1,0 +1,67 @@
+x-deploy-defaults: &deploy-defaults
+  replicas: 1
+  update_config:
+    order: stop-first
+    parallelism: 1
+    delay: 5s
+    failure_action: rollback
+    monitor: 60s
+  restart_policy:
+    condition: any
+    delay: 10s
+    max_attempts: 0
+  placement:
+    constraints:
+      - ${PLACEMENT_CONSTRAINT:-node.role == manager}
+
+networks:
+  traefik_net:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik_net}
+  internal_network:
+    external: true
+
+volumes:
+  localai_models:
+  localai_backends:
+  localai_configuration:
+  localai_data:
+
+services:
+  localai:
+    image: localai/localai:${LOCALAI_VERSION:-v4.11.0}
+    environment:
+      LOCALAI_API_KEY: ${LOCALAI_API_KEY:?LOCALAI_API_KEY not set}
+      LOCALAI_THREADS: ${LOCALAI_THREADS:-2}
+      LOCALAI_UPLOAD_LIMIT: ${LOCALAI_UPLOAD_LIMIT:-512}
+      LOCALAI_LOG_LEVEL: ${LOCALAI_LOG_LEVEL:-info}
+    volumes:
+      - localai_models:/models
+      - localai_backends:/backends
+      - localai_configuration:/configuration
+      - localai_data:/data
+    networks:
+      traefik_net:
+      internal_network:
+        aliases:
+          - ${INSTANCE_NAME:?INSTANCE_NAME not set}-localai
+    healthcheck:
+      test: ["CMD-SHELL", "/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
+    deploy:
+      <<: *deploy-defaults
+      resources:
+        limits:
+          cpus: "${CPU_LIMIT_LOCALAI:-2.0}"
+          memory: ${MEM_LIMIT_LOCALAI:-4G}
+      labels:
+        - "traefik.enable=${LOCALAI_PUBLIC:-false}"
+        - "traefik.swarm.network=${TRAEFIK_NETWORK:-traefik_net}"
+        - "traefik.http.routers.${INSTANCE_NAME}-localai.rule=Host(`${LOCALAI_DOMAIN:-localai.invalid}`)"
+        - "traefik.http.routers.${INSTANCE_NAME}-localai.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
+        - "traefik.http.routers.${INSTANCE_NAME}-localai.tls=true"
+        - "traefik.http.routers.${INSTANCE_NAME}-localai.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-le}"
+        - "traefik.http.services.${INSTANCE_NAME}-localai.loadbalancer.server.port=8080"

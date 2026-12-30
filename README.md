@@ -11,6 +11,7 @@ its own image pins. Sharing a repo couples nothing about how fast they move.
 | [beszel](stacks/beszel) | Host and container monitoring |
 | [bigcapital](stacks/bigcapital) | Accounting |
 | [listmonk](stacks/listmonk) | Newsletters |
+| [localai](stacks/localai) | Local model API |
 | [mastodon](stacks/mastodon) | Fediverse social |
 | [nextcloud](stacks/nextcloud) | Files, Talk, Office, Whiteboard, groupware |
 | [patchmon](stacks/patchmon) | OS package monitoring and patching for the nodes |
